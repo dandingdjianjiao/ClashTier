@@ -1,0 +1,37 @@
+pkgname=clashtier
+pkgver=0.9.5
+pkgrel=1
+pkgdesc='Mihomo proxy client with ZeroTier integration'
+arch=('x86_64')
+url='https://github.com/dandingdjianjiao/ClashTier'
+license=('GPL-3.0-only')
+depends=('glibc>=2.39' 'gcc-libs' 'gtk3' 'hicolor-icon-theme')
+optdepends=('zerotier-one: connect to the system ZeroTier networks')
+options=('!strip' '!debug')
+source=("ClashTier-${pkgver}-linux-x86_64.tar.zst")
+sha256sums=("${CLASHTIER_LINUX_SHA256:-SKIP}")
+
+package() {
+  local bundle="$srcdir/ClashTier"
+  local app_dir="$pkgdir/usr/lib/$pkgname"
+  install -dm755 "$app_dir" "$pkgdir/usr/bin"
+  cp -a "$bundle/." "$app_dir/"
+  ln -s "../lib/$pkgname/ClashTier" "$pkgdir/usr/bin/$pkgname"
+
+  install -Dm644 "$bundle/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$bundle/THIRD_PARTY_NOTICES.md" "$pkgdir/usr/share/doc/$pkgname/THIRD_PARTY_NOTICES.md"
+  install -Dm644 "$bundle/SOURCES.txt" "$pkgdir/usr/share/doc/$pkgname/SOURCES.txt"
+  install -Dm644 "$bundle/data/flutter_assets/assets/images/icon.png" "$pkgdir/usr/share/pixmaps/$pkgname.png"
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$pkgname.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=ClashTier
+GenericName=Proxy client
+Icon=clashtier
+Exec=clashtier %U
+Categories=Network;
+MimeType=x-scheme-handler/clash;x-scheme-handler/clashmeta;x-scheme-handler/flclash;
+StartupWMClass=com.follow.clash
+StartupNotify=true
+DESKTOP
+}
